@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trip Countdown</title>
+<style>
+:root{color-scheme:light;--ink:#453f37;--muted:#8b857a;--line:#e8e3da;--sage:#87977e;--paper:#fbfaf7}
+*{box-sizing:border-box}body{margin:0;padding:14px;background:transparent;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink)}
+.card{max-width:520px;margin:auto;padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--paper)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;letter-spacing:.09em;font-weight:650}.edit{border:0;background:none;color:var(--muted);font:inherit;cursor:pointer;letter-spacing:.04em;padding:6px}
+.destination{text-align:center;font-size:clamp(21px,5vw,29px);font-weight:650;margin:28px 0 8px;overflow-wrap:anywhere}.count{font-size:clamp(42px,12vw,66px);font-weight:650;letter-spacing:-.055em;text-align:center;color:var(--sage);font-variant-numeric:tabular-nums}.unit{text-align:center;font-size:10px;letter-spacing:.19em;color:var(--muted);margin-top:4px}.meta{border-top:1px solid var(--line);margin-top:22px;padding-top:15px;display:flex;justify-content:space-between;gap:10px;font-size:12px}.meta span{color:var(--muted)}
+.panel{display:none;border-top:1px solid var(--line);margin-top:18px;padding-top:16px}.panel.open{display:block}.field{display:block;margin:11px 0}.field span{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}.field input{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);font:inherit;font-size:13px}.actions{display:flex;gap:8px;margin-top:12px}.save,.cancel{border:1px solid var(--line);border-radius:8px;padding:9px 13px;font:inherit;font-size:12px;cursor:pointer}.save{background:var(--sage);border-color:var(--sage);color:white}.cancel{background:transparent;color:var(--ink)}.hint{text-align:center;color:var(--muted);font-size:12px;margin:12px 0 0}
+</style></head><body>
+<div class="card">
+ <div class="top"><span>✈ MY NEXT TRIP</span><button class="edit" id="editBtn">EDIT</button></div>
+ <div class="destination" id="destination">Your destination</div>
+ <div class="count" id="count">---</div><div class="unit" id="unit">DAYS TO GO</div>
+ <div class="meta"><span>Departure</span><strong id="departure">Not set yet</strong></div>
+ <div class="panel" id="panel">
+  <label class="field"><span>Trip name / destination</span><input id="place" maxlength="60" placeholder="e.g. Kerala 2027"></label>
+  <label class="field"><span>Departure date</span><input id="date" type="date"></label>
+  <div class="actions"><button class="save" id="saveBtn">Save changes</button><button class="cancel" id="cancelBtn">Cancel</button></div>
+ </div>
+ <p class="hint" id="hint">Add your destination and departure date to start the countdown.</p>
+</div>
+<script>
+const KEY='notionTripCountdown_v1';const $=id=>document.getElementById(id);let data={place:'',date:''};
+try{data={...data,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+function render(){ $('destination').textContent=data.place||'Your destination';$('departure').textContent=data.date?new Date(data.date+'T12:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'Not set yet';$('hint').style.display=data.date?'none':'block';if(!data.date){$('count').textContent='---';$('unit').textContent='DAYS TO GO';return}const target=new Date(data.date+'T00:00:00');const now=new Date();const diff=target-now;if(diff<=0){$('count').textContent='0';$('unit').textContent='DAYS TO GO';$('hint').textContent='Your departure date has arrived (or passed). Update it for your next trip.';$('hint').style.display='block';return}const days=Math.floor(diff/86400000),hours=Math.floor(diff%86400000/3600000),mins=Math.floor(diff%3600000/60000),secs=Math.floor(diff%60000/1000);$('count').textContent=days.toLocaleString();$('unit').textContent=`DAYS · ${String(hours).padStart(2,'0')} HRS · ${String(mins).padStart(2,'0')} MINS · ${String(secs).padStart(2,'0')} SECS`}
+function open(){ $('place').value=data.place;$('date').value=data.date;$('panel').classList.add('open')}
+$('editBtn').onclick=open;$('cancelBtn').onclick=()=>$('panel').classList.remove('open');$('saveBtn').onclick=()=>{data={place:$('place').value.trim(),date:$('date').value};localStorage.setItem(KEY,JSON.stringify(data));$('panel').classList.remove('open');render()};render();setInterval(render,1000);
+</script></body></html>
